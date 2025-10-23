@@ -1,0 +1,1052 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ID Card Generator System</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+        body {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100%;
+            color: #e0e6ed;
+            animation: backgroundShift 10s ease-in-out infinite alternate;
+        }
+
+        @keyframes backgroundShift {
+            0% { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); }
+            100% { background: linear-gradient(135deg, #0f3460 0%, #16213e 50%, #1a1a2e 100%); }
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .page {
+            display: none;
+            min-height: 100vh;
+            padding: 20px 0;
+            opacity: 0;
+            transform: translateX(50px);
+            transition: all 0.5s ease;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: translateX(0);
+            animation: pageSlideIn 0.6s ease-out;
+        }
+
+        @keyframes pageSlideIn {
+            0% { 
+                opacity: 0; 
+                transform: translateX(50px) scale(0.95); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateX(0) scale(1); 
+            }
+        }
+
+        .card {
+            background: linear-gradient(145deg, #2d3748, #1a202c);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.4), 0 0 20px rgba(79, 172, 254, 0.1);
+            margin-bottom: 20px;
+            border: 1px solid rgba(79, 172, 254, 0.2);
+            animation: cardFloat 6s ease-in-out infinite;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.5), 0 0 30px rgba(79, 172, 254, 0.2);
+        }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-3px); }
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            color: white;
+            font-size: 32px;
+            animation: logoSpin 8s linear infinite, logoPulse 2s ease-in-out infinite alternate;
+            box-shadow: 0 0 30px rgba(79, 172, 254, 0.5);
+            position: relative;
+        }
+
+        .logo::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            background: linear-gradient(45deg, #4facfe, #00f2fe, #4facfe);
+            border-radius: 50%;
+            z-index: -1;
+            animation: logoRing 3s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes logoSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes logoPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.05); }
+        }
+
+        @keyframes logoRing {
+            0% { transform: rotate(0deg) scale(1); opacity: 0.7; }
+            50% { transform: rotate(180deg) scale(1.1); opacity: 0.3; }
+            100% { transform: rotate(360deg) scale(1); opacity: 0.7; }
+        }
+
+        h1 {
+            color: white;
+            margin: 0 0 10px;
+            font-size: 2.5rem;
+            text-align: center;
+        }
+
+        h2 {
+            color: #e0e6ed;
+            margin: 0 0 20px;
+            font-size: 1.8rem;
+            text-align: center;
+            text-shadow: 0 0 10px rgba(79, 172, 254, 0.3);
+            animation: textGlow 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes textGlow {
+            0% { text-shadow: 0 0 10px rgba(79, 172, 254, 0.3); }
+            100% { text-shadow: 0 0 20px rgba(79, 172, 254, 0.6), 0 0 30px rgba(79, 172, 254, 0.3); }
+        }
+
+        .subtitle {
+            color: rgba(255,255,255,0.9);
+            font-size: 1.1rem;
+            margin: 0;
+            text-align: center;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin: 10px 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.3);
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.4);
+            background: linear-gradient(135deg, #00f2fe, #4facfe);
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+            animation: buttonPulse 0.3s ease;
+        }
+
+        @keyframes buttonPulse {
+            0% { transform: scale(1) translateY(-1px); }
+            50% { transform: scale(0.98) translateY(-1px); }
+            100% { transform: scale(1) translateY(-1px); }
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            width: auto;
+            margin: 0 10px 0 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #a0aec0;
+            text-shadow: 0 0 5px rgba(79, 172, 254, 0.2);
+        }
+
+        input, textarea, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #4a5568;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            box-sizing: border-box;
+            background: linear-gradient(145deg, #2d3748, #1a202c);
+            color: #e0e6ed;
+        }
+
+        input:focus, textarea:focus, select:focus {
+            outline: none;
+            border-color: #4facfe;
+            box-shadow: 0 0 15px rgba(79, 172, 254, 0.3);
+            transform: translateY(-2px);
+        }
+
+        input::placeholder, textarea::placeholder {
+            color: #718096;
+        }
+
+        .photo-upload {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .photo-preview {
+            width: 150px;
+            height: 150px;
+            border: 3px dashed #4facfe;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto;
+            overflow: hidden;
+            background: linear-gradient(145deg, #2d3748, #1a202c);
+            transition: all 0.3s ease;
+            animation: photoBorder 2s ease-in-out infinite alternate;
+        }
+
+        .photo-preview:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(79, 172, 254, 0.4);
+        }
+
+        @keyframes photoBorder {
+            0% { border-color: #4facfe; box-shadow: 0 0 10px rgba(79, 172, 254, 0.2); }
+            100% { border-color: #00f2fe; box-shadow: 0 0 15px rgba(0, 242, 254, 0.3); }
+        }
+
+        .photo-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .photo-placeholder {
+            color: #999;
+            font-size: 48px;
+        }
+
+        .id-card {
+            width: 350px;
+            height: 220px;
+            background: linear-gradient(135deg, #1a202c, #2d3748, #4a5568);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 20px auto;
+            color: white;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 40px rgba(79, 172, 254, 0.2);
+            border: 2px solid rgba(79, 172, 254, 0.3);
+            animation: cardGenerate 1s ease-out, cardGlow 4s ease-in-out infinite alternate;
+            transition: transform 0.3s ease;
+        }
+
+        .id-card:hover {
+            transform: rotateY(5deg) rotateX(5deg);
+        }
+
+        @keyframes cardGenerate {
+            0% { 
+                opacity: 0; 
+                transform: scale(0.8) rotateY(180deg); 
+            }
+            50% { 
+                opacity: 0.5; 
+                transform: scale(0.9) rotateY(90deg); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: scale(1) rotateY(0deg); 
+            }
+        }
+
+        @keyframes cardGlow {
+            0% { 
+                box-shadow: 0 10px 30px rgba(0,0,0,0.5), 0 0 40px rgba(79, 172, 254, 0.2);
+            }
+            100% { 
+                box-shadow: 0 15px 40px rgba(0,0,0,0.6), 0 0 60px rgba(79, 172, 254, 0.4);
+            }
+        }
+
+        .id-card-header {
+            text-align: center;
+            margin-bottom: 15px;
+            border-bottom: 2px solid rgba(255,255,255,0.3);
+            padding-bottom: 10px;
+        }
+
+        .id-card-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin: 0;
+        }
+
+        .id-card-subtitle {
+            font-size: 12px;
+            margin: 5px 0 0;
+            opacity: 0.9;
+        }
+
+        .id-card-content {
+            display: flex;
+            gap: 15px;
+        }
+
+        .id-photo {
+            width: 80px;
+            height: 80px;
+            border-radius: 8px;
+            overflow: hidden;
+            background: rgba(255,255,255,0.2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .id-photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .id-photo-placeholder {
+            font-size: 24px;
+            color: rgba(255,255,255,0.7);
+        }
+
+        .id-details {
+            flex: 1;
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .id-details div {
+            margin-bottom: 3px;
+        }
+
+        .id-details strong {
+            font-weight: 600;
+        }
+
+        .message {
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .message.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: 1px solid #34d399;
+            animation: successSlide 0.5s ease-out, successPulse 2s ease-in-out infinite alternate;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);
+        }
+
+        .message.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            border: 1px solid #f87171;
+            animation: errorShake 0.5s ease-out;
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.3);
+        }
+
+        @keyframes successSlide {
+            0% { 
+                opacity: 0; 
+                transform: translateY(-20px) scale(0.9); 
+            }
+            100% { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        @keyframes successPulse {
+            0% { box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3); }
+            100% { box-shadow: 0 6px 20px rgba(16, 185, 129, 0.5); }
+        }
+
+        @keyframes errorShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+
+        .loading {
+            display: none;
+            position: relative;
+        }
+
+        .loading.show {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .loading::before {
+            content: '';
+            width: 20px;
+            height: 20px;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-top: 2px solid white;
+            border-radius: 50%;
+            animation: loadingSpin 1s linear infinite;
+        }
+
+        @keyframes loadingSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        .logout-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.3);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            width: auto;
+            margin: 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+
+            .id-card {
+                width: 300px;
+                height: 200px;
+                padding: 15px;
+            }
+
+            .id-card-content {
+                gap: 10px;
+            }
+
+            .id-photo {
+                width: 60px;
+                height: 60px;
+            }
+
+            .id-details {
+                font-size: 10px;
+            }
+        }
+    </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body><!-- Login Page -->
+  <div id="loginPage" class="page active">
+   <div class="container">
+    <div class="header">
+     <div class="logo">
+      🆔
+     </div>
+     <h1 id="systemTitle">ID Card Generator</h1>
+     <p class="subtitle">Secure login to generate your ID card</p>
+    </div>
+    <div class="card">
+     <h2>Login</h2>
+     <form id="loginForm">
+      <div class="form-group"><label for="loginUsername">Username</label> <input type="text" id="loginUsername" name="username" placeholder="Enter your username" required>
+      </div>
+      <div class="form-group"><label for="loginPassword">Password</label> <input type="password" id="loginPassword" name="password" placeholder="Enter your password" required>
+      </div><button type="submit" class="btn"> <span class="loading" id="loginLoading">Logging in...</span> <span id="loginButtonText">Login</span> </button>
+     </form>
+     <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #4a5568;">
+      <p style="color: #a0aec0; margin-bottom: 15px;">Don't have an account?</p>
+      <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;"><button type="button" class="btn btn-secondary" onclick="showPage('registerPage')" style="width: auto;">Create Account</button> <button type="button" class="btn btn-secondary" onclick="skipAccount()" style="width: auto; background: linear-gradient(135deg, #6b46c1, #9333ea);">Skip Account</button>
+      </div>
+      <p style="color: #718096; font-size: 12px; margin-top: 10px;">💡 Skip account to generate ID cards without saving login details</p>
+     </div>
+    </div>
+   </div>
+  </div><!-- Register Page -->
+  <div id="registerPage" class="page">
+   <div class="container">
+    <div class="header">
+     <div class="logo">
+      📝
+     </div>
+     <h1>Create Account</h1>
+     <p class="subtitle">Register to access the ID card generator</p>
+    </div>
+    <div class="card">
+     <h2>Register</h2>
+     <form id="registerForm">
+      <div class="form-group"><label for="regUsername">Username</label> <input type="text" id="regUsername" name="username" placeholder="Choose a username" required>
+      </div>
+      <div class="form-group"><label for="regPassword">Password</label> <input type="password" id="regPassword" name="password" placeholder="Choose a password" required>
+      </div><button type="submit" class="btn"> <span class="loading" id="registerLoading">Creating account...</span> <span id="registerButtonText">Create Account</span> </button>
+     </form>
+     <div style="text-align: center; margin-top: 20px; padding-top: 20px; border-top: 1px solid #eee;"><button type="button" class="btn btn-secondary" onclick="showPage('loginPage')" style="width: auto;">Back to Login</button>
+     </div>
+    </div>
+   </div>
+  </div><!-- ID Card Form Page -->
+  <div id="formPage" class="page">
+   <div class="container"><button class="logout-btn" onclick="logout()">Logout</button>
+    <div class="header">
+     <div class="logo">
+      📋
+     </div>
+     <h1>ID Card Details</h1>
+     <p class="subtitle">Fill in your information to generate your ID card</p>
+     <div id="skipModeIndicator" style="display: none; background: rgba(147, 51, 234, 0.2); border: 1px solid #9333ea; border-radius: 8px; padding: 10px; margin: 10px 0; text-align: center; color: #c084fc;">
+      🎯 <strong>Skip Mode Active</strong> - Your ID card will be generated instantly without saving to your account
+     </div>
+    </div>
+    <div class="card">
+     <h2>Enter Your Details</h2>
+     <form id="idCardForm">
+      <div class="form-group"><label for="fullName">Full Name</label> <input type="text" id="fullName" name="fullName" placeholder="Enter your full name" required>
+      </div>
+      <div class="form-group"><label for="collegeName">College Name</label> <input type="text" id="collegeName" name="collegeName" placeholder="Enter college name" required>
+      </div>
+      <div class="form-group"><label for="department">Department</label> <input type="text" id="department" name="department" placeholder="Enter your department" required>
+      </div>
+      <div class="form-row">
+       <div class="form-group"><label for="joiningDate">Joining Date</label> <input type="date" id="joiningDate" name="joiningDate" required>
+       </div>
+       <div class="form-group"><label for="leavingDate">Leaving Date</label> <input type="date" id="leavingDate" name="leavingDate" required>
+       </div>
+      </div>
+      <div class="form-group"><label for="contactNumber">Contact Number</label> <input type="tel" id="contactNumber" name="contactNumber" placeholder="+1234567890" required>
+      </div>
+      <div class="form-group"><label>Photo Upload</label>
+       <div class="photo-upload">
+        <div class="photo-preview" id="photoPreview">
+         <div class="photo-placeholder">
+          📷
+         </div>
+        </div><input type="file" id="photoUpload" accept="image/*" onchange="handlePhotoUpload(this)">
+       </div>
+      </div><button type="submit" class="btn"> <span class="loading" id="formLoading">Generating ID card...</span> <span id="formButtonText">Generate ID Card</span> </button>
+     </form>
+    </div>
+   </div>
+  </div><!-- ID Card Display Page -->
+  <div id="cardPage" class="page">
+   <div class="container"><button class="logout-btn" onclick="logout()">Logout</button>
+    <div class="header">
+     <div class="logo">
+      🎉
+     </div>
+     <h1>Your ID Card</h1>
+     <p class="subtitle">Your ID card has been generated successfully</p>
+    </div>
+    <div class="card">
+     <div id="generatedCard" class="id-card">
+      <div class="id-card-header">
+       <div class="id-card-title" id="cardCollegeName">
+        University College
+       </div>
+       <div class="id-card-subtitle">
+        Student ID Card
+       </div>
+      </div>
+      <div class="id-card-content">
+       <div class="id-photo" id="cardPhoto">
+        <div class="id-photo-placeholder">
+         👤
+        </div>
+       </div>
+       <div class="id-details">
+        <div>
+         <strong>Name:</strong> <span id="cardFullName">-</span>
+        </div>
+        <div>
+         <strong>Dept:</strong> <span id="cardDepartment">-</span>
+        </div>
+        <div>
+         <strong>Joining:</strong> <span id="cardJoining">-</span>
+        </div>
+        <div>
+         <strong>Leaving:</strong> <span id="cardLeaving">-</span>
+        </div>
+        <div>
+         <strong>Contact:</strong> <span id="cardContact">-</span>
+        </div>
+       </div>
+      </div>
+     </div>
+     <div style="text-align: center; margin-top: 30px;"><button class="btn btn-secondary" onclick="showPage('formPage')">Create Another Card</button> <button class="btn btn-secondary" onclick="downloadCard()">Download Card</button>
+     </div>
+    </div>
+   </div>
+  </div>
+  <script>
+        // Configuration
+        const defaultConfig = {
+            system_title: "ID Card Generator",
+            college_header: "University College",
+            primary_color: "#4facfe",
+            secondary_color: "#00f2fe",
+            background_color: "#1a202c",
+            text_color: "#e0e6ed",
+            accent_color: "#10b981"
+        };
+
+        let allData = [];
+        let currentUser = null;
+        let currentPhotoData = null;
+
+        // Data SDK handler
+        const dataHandler = {
+            onDataChanged(data) {
+                allData = data;
+            }
+        };
+
+        // Initialize Data SDK
+        async function initializeDataSdk() {
+            if (window.dataSdk) {
+                const result = await window.dataSdk.init(dataHandler);
+                if (!result.isOk) {
+                    console.error("Failed to initialize data SDK");
+                }
+            }
+        }
+
+        // Page navigation
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+            document.getElementById(pageId).classList.add('active');
+            
+            // Show skip mode indicator if in skip mode and on form page
+            if (pageId === 'formPage' && currentUser && currentUser.skipMode) {
+                document.getElementById('skipModeIndicator').style.display = 'block';
+            } else {
+                document.getElementById('skipModeIndicator').style.display = 'none';
+            }
+        }
+
+        // Photo upload handler
+        function handlePhotoUpload(input) {
+            const file = input.files[0];
+            if (file) {
+                if (file.size > 5 * 1024 * 1024) {
+                    showMessage('idCardForm', '📸 That photo is a bit too large! Please choose an image smaller than 5MB.', 'error');
+                    input.value = '';
+                    return;
+                }
+
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    currentPhotoData = e.target.result;
+                    const preview = document.getElementById('photoPreview');
+                    preview.innerHTML = `<img src="${e.target.result}" alt="Preview">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        // Register form submission
+        document.getElementById('registerForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (allData.length >= 999) {
+                showMessage('registerForm', 'Maximum limit reached', 'error');
+                return;
+            }
+
+            const loading = document.getElementById('registerLoading');
+            const buttonText = document.getElementById('registerButtonText');
+            
+            loading.classList.add('show');
+            buttonText.style.display = 'none';
+            
+            const formData = new FormData(this);
+            const username = formData.get('username');
+            const password = formData.get('password');
+
+            // Check if username already exists
+            const existingUser = allData.find(item => item.type === 'user' && item.username === username);
+            if (existingUser) {
+                loading.classList.remove('show');
+                buttonText.style.display = 'inline';
+                showMessage('registerForm', 'Username already exists', 'error');
+                return;
+            }
+
+            const userData = {
+                id: Date.now().toString(),
+                type: 'user',
+                username: username,
+                password: password,
+                created_at: new Date().toISOString()
+            };
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create(userData);
+                
+                loading.classList.remove('show');
+                buttonText.style.display = 'inline';
+                
+                if (result.isOk) {
+                    showMessage('registerForm', '🎉 Welcome aboard! Your account has been created successfully. Redirecting to login...', 'success');
+                    this.reset();
+                    setTimeout(() => showPage('loginPage'), 2000);
+                } else {
+                    showMessage('registerForm', '❌ Oops! Something went wrong. Please try creating your account again.', 'error');
+                }
+            }
+        });
+
+        // Login form submission
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const loading = document.getElementById('loginLoading');
+            const buttonText = document.getElementById('loginButtonText');
+            
+            loading.classList.add('show');
+            buttonText.style.display = 'none';
+            
+            const formData = new FormData(this);
+            const username = formData.get('username');
+            const password = formData.get('password');
+
+            // Find user in data
+            const user = allData.find(item => 
+                item.type === 'user' && 
+                item.username === username && 
+                item.password === password
+            );
+
+            loading.classList.remove('show');
+            buttonText.style.display = 'inline';
+
+            if (user) {
+                currentUser = user;
+                showMessage('loginForm', '✨ Welcome back! Login successful. Taking you to the ID card generator...', 'success');
+                this.reset();
+                setTimeout(() => showPage('formPage'), 1500);
+            } else {
+                showMessage('loginForm', '🔒 Hmm, those credentials don\'t match. Please check your username and password.', 'error');
+            }
+        });
+
+        // ID Card form submission
+        document.getElementById('idCardForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const loading = document.getElementById('formLoading');
+            const buttonText = document.getElementById('formButtonText');
+            
+            loading.classList.add('show');
+            buttonText.style.display = 'none';
+            
+            const formData = new FormData(this);
+            
+            const cardData = {
+                id: Date.now().toString(),
+                type: 'id_card',
+                username: currentUser.username,
+                full_name: formData.get('fullName'),
+                college_name: formData.get('collegeName'),
+                department: formData.get('department'),
+                joining_date: formData.get('joiningDate'),
+                leaving_date: formData.get('leavingDate'),
+                contact_number: formData.get('contactNumber'),
+                photo_url: currentPhotoData || '',
+                created_at: new Date().toISOString()
+            };
+
+            // Handle skip mode (guest user)
+            if (currentUser.skipMode) {
+                loading.classList.remove('show');
+                buttonText.style.display = 'inline';
+                
+                displayIDCard(cardData);
+                showPage('cardPage');
+                this.reset();
+                currentPhotoData = null;
+                document.getElementById('photoPreview').innerHTML = '<div class="photo-placeholder">📷</div>';
+                return;
+            }
+
+            // Handle regular users with data persistence
+            if (allData.length >= 999) {
+                loading.classList.remove('show');
+                buttonText.style.display = 'inline';
+                showMessage('idCardForm', '⚠️ Maximum storage limit reached. Please try skip mode instead.', 'error');
+                return;
+            }
+
+            if (window.dataSdk) {
+                const result = await window.dataSdk.create(cardData);
+                
+                loading.classList.remove('show');
+                buttonText.style.display = 'inline';
+                
+                if (result.isOk) {
+                    displayIDCard(cardData);
+                    showPage('cardPage');
+                    this.reset();
+                    currentPhotoData = null;
+                    document.getElementById('photoPreview').innerHTML = '<div class="photo-placeholder">📷</div>';
+                } else {
+                    showMessage('idCardForm', '⚠️ Oops! We couldn\'t generate your ID card right now. Please try again in a moment.', 'error');
+                }
+            }
+        });
+
+        // Display ID Card
+        function displayIDCard(cardData) {
+            document.getElementById('cardCollegeName').textContent = cardData.college_name;
+            document.getElementById('cardFullName').textContent = cardData.full_name;
+            document.getElementById('cardDepartment').textContent = cardData.department;
+            document.getElementById('cardJoining').textContent = new Date(cardData.joining_date).toLocaleDateString();
+            document.getElementById('cardLeaving').textContent = new Date(cardData.leaving_date).toLocaleDateString();
+            document.getElementById('cardContact').textContent = cardData.contact_number;
+            
+            const photoElement = document.getElementById('cardPhoto');
+            if (cardData.photo_url) {
+                photoElement.innerHTML = `<img src="${cardData.photo_url}" alt="ID Photo">`;
+            } else {
+                photoElement.innerHTML = '<div class="id-photo-placeholder">👤</div>';
+            }
+        }
+
+        // Download card (demo functionality)
+        function downloadCard() {
+            showMessage('cardPage', 'Download feature would be implemented with actual file generation', 'success');
+        }
+
+        // Skip account functionality
+        function skipAccount() {
+            currentUser = { username: 'guest', skipMode: true };
+            showMessage('loginForm', '🚀 Perfect! You can now create ID cards without an account. Your cards won\'t be saved permanently.', 'success');
+            setTimeout(() => showPage('formPage'), 2000);
+        }
+
+        // Logout
+        function logout() {
+            currentUser = null;
+            currentPhotoData = null;
+            document.querySelectorAll('form').forEach(form => form.reset());
+            document.getElementById('photoPreview').innerHTML = '<div class="photo-placeholder">📷</div>';
+            showPage('loginPage');
+        }
+
+        // Show messages
+        function showMessage(containerId, message, type) {
+            const container = document.getElementById(containerId);
+            const existingMessage = container.querySelector('.message');
+            if (existingMessage) {
+                existingMessage.remove();
+            }
+
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            
+            container.appendChild(messageDiv);
+            
+            setTimeout(() => {
+                messageDiv.remove();
+            }, 4000);
+        }
+
+        // Element SDK implementation
+        async function render(config) {
+            document.getElementById('systemTitle').textContent = config.system_title || defaultConfig.system_title;
+            document.getElementById('collegeName').value = config.college_header || defaultConfig.college_header;
+            
+            // Apply colors
+            const primaryColor = config.primary_color || defaultConfig.primary_color;
+            const secondaryColor = config.secondary_color || defaultConfig.secondary_color;
+            const backgroundColor = config.background_color || defaultConfig.background_color;
+            const textColor = config.text_color || defaultConfig.text_color;
+            const accentColor = config.accent_color || defaultConfig.accent_color;
+            
+            document.body.style.background = `linear-gradient(135deg, ${primaryColor} 0%, ${secondaryColor} 100%)`;
+            document.body.style.color = textColor;
+            
+            // Update button and logo colors
+            const style = document.createElement('style');
+            style.textContent = `
+                .btn { background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}) !important; }
+                .logo { background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}) !important; }
+                .id-card { background: linear-gradient(135deg, ${primaryColor}, ${secondaryColor}) !important; }
+                input:focus, textarea:focus, select:focus { border-color: ${primaryColor} !important; }
+                .message.success { background: ${accentColor}20 !important; color: ${accentColor} !important; border-color: ${accentColor}40 !important; }
+            `;
+            document.head.appendChild(style);
+        }
+
+        function mapToCapabilities(config) {
+            return {
+                recolorables: [
+                    {
+                        get: () => config.primary_color || defaultConfig.primary_color,
+                        set: (value) => {
+                            config.primary_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ primary_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.secondary_color || defaultConfig.secondary_color,
+                        set: (value) => {
+                            config.secondary_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ secondary_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.background_color || defaultConfig.background_color,
+                        set: (value) => {
+                            config.background_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ background_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.text_color || defaultConfig.text_color,
+                        set: (value) => {
+                            config.text_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ text_color: value });
+                            }
+                        }
+                    },
+                    {
+                        get: () => config.accent_color || defaultConfig.accent_color,
+                        set: (value) => {
+                            config.accent_color = value;
+                            if (window.elementSdk) {
+                                window.elementSdk.setConfig({ accent_color: value });
+                            }
+                        }
+                    }
+                ],
+                borderables: [],
+                fontEditable: undefined,
+                fontSizeable: undefined
+            };
+        }
+
+        function mapToEditPanelValues(config) {
+            return new Map([
+                ["system_title", config.system_title || defaultConfig.system_title],
+                ["college_header", config.college_header || defaultConfig.college_header]
+            ]);
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeDataSdk();
+            
+            if (window.elementSdk) {
+                window.elementSdk.init({
+                    defaultConfig,
+                    render,
+                    mapToCapabilities,
+                    mapToEditPanelValues
+                });
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9932659f275c41be',t:'MTc2MTIzNDY5OC4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
